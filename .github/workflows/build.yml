@@ -10,6 +10,12 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: pyinstaller --onefile --add-data "templates;templates" --add-data "static;static" app.py
+      - name: Smoke test
+        run: |
+          Start-Process dist/app.exe
+          Start-Sleep 15
+          curl.exe -i http://127.0.0.1:5000/
+          Stop-Process -Name app -Force
       - uses: actions/upload-artifact@v4
         with:
           name: windows-exe
