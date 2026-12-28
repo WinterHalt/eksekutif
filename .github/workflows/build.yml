@@ -12,10 +12,15 @@ jobs:
       - run: pyinstaller --onefile --add-data "templates;templates" --add-data "static;static" app.py
       - name: Smoke test
         run: |
-          Start-Process dist/app.exe
+          $p = Start-Process dist/app.exe -PassThru -RedirectStandardOutput out.txt -RedirectStandardError err.txt
           Start-Sleep 15
+          Write-Host "Exited: $($p.HasExited)"
           curl.exe -i http://127.0.0.1:5000/
-          Stop-Process -Name app -Force
+          $code = $LASTEXITCODE
+          Stop-Process -Name app -Force -ErrorAction SilentlyContinue
+          Start-Sleep 2
+          Get-Content out.txt, err.txt
+          exit $code
       - uses: actions/upload-artifact@v4
         with:
           name: windows-exe
