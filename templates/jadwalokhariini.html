@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="300">
+  <title>Jadwal Operasi Hari Ini · RSUP Dr M Djamil Padang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:opsz@18..144&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='jadwalokhariini.css') }}">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-arrow-left" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"/></symbol>
+      <symbol id="i-search" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001q.044.06.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1 1 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0"/></symbol>
+      <symbol id="i-hospital" viewBox="0 0 16 16"><path d="M5 1a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1a1 1 0 0 1 1 1v4h3a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h3V3a1 1 0 0 1 1-1zm2 14h2v-3H7zm3 0h1V3H5v12h1v-3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1zm0-14H6v1h4zm2 7v7h3V8zm-8 7V8H1v7z"/></symbol>
+    </defs>
+  </svg>
+
+  <main class="board">
+    <header class="top">
+      <div class="brand">
+        <a class="back" href="{{ url_for('igddashboardnew') }}" aria-label="Kembali ke dashboard">
+          <svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg>
+        </a>
+        <span class="hospital" aria-hidden="true"><svg class="ic"><use href="#i-hospital"/></svg></span>
+        <div>
+          <h1>Jadwal Operasi Hari Ini</h1>
+          <p>RSUP Dr. M. Djamil Padang · Instalasi Bedah Sentral</p>
+        </div>
+      </div>
+      <div class="clock">
+        <b id="time">--:--:--</b>
+        <span><i class="live" aria-hidden="true"></i><em id="date">-</em></span>
+      </div>
+    </header>
+
+    <section class="card table-card">
+      <div class="toolbar">
+        <p class="count" id="count" data-total="{{ operation_count }}">
+          Menampilkan <b>{{ operation_count }}</b> operasi
+        </p>
+        <label class="search">
+          <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+          <input type="search" id="q" placeholder="Rekam Medis, Dokter, Tanggal, atau Jam" autocomplete="off" aria-label="Cari jadwal operasi">
+        </label>
+      </div>
+
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th class="fit no" rowspan="2">No</th>
+              <th class="fit" rowspan="2" style="display:none">Tanggal &amp; Jam</th>
+              <th class="fit" rowspan="2">Kamar OK</th>
+              <th class="fit" rowspan="2">Rekam Medis</th>
+              <th class="pasien" rowspan="2">Nama Pasien</th>
+              <th class="grp" rowspan="2">Dokter Operator</th>
+              <th class="grp" rowspan="2">Dokter Anestesi</th>
+              <th class="fit" rowspan="2">Status</th>
+            </tr>
+          </thead>
+          <tbody id="rows">
+            {% for operation in operations %}
+              <tr class="row-{{ operation.warna }}" data-id="{{ operation.renok_id }}" style="font-weight:500; font-size:15px">
+                <td class="fit num no">{{ operation.no }}</td>
+                <td class="fit num tgl" style="display:none">
+                  <b class="jam">{{ operation.jam_mulai }} - {{ operation.jam_selesai }}</b>
+                  <span class="tgl-sub">{{ operation.tanggal }}</span>
+                </td>
+                <td class="fit">{{ operation.kamar_romawi }}</td>
+                <td class="fit num mrn"><b>{{ operation.mrn }}</b></td>
+                <td class="pasien">{{ operation.nama }}</td>
+                <td class="dok nw">{{ operation.dpjp }}</td>
+                <td class="dok nw">{{ operation.dpja }}</td>
+                <td class="fit"><span class="st"><i class="dot" aria-hidden="true"></i>{{ operation.status_label }}</span></td>
+              </tr>
+            {% endfor %}
+            <tr class="empty" id="empty" {% if operations %}hidden{% endif %}>
+              <td colspan="8">Tidak ada jadwal operasi yang cocok.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='jadwalokhariini.js') }}"></script>
+</body>
+</html>

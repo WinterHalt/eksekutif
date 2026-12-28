@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="300">
+  <title>Ketersediaan Bed Rawat Inap · RSUP Dr M Djamil Padang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:opsz@18..144&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='ruanganlistranapnew.css') }}">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-arrow-left" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"/></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8z"/></symbol>
+    </defs>
+  </svg>
+
+  <main class="board">
+    <header class="top">
+      <div class="brand">
+        <a class="back" href="javascript:history.back()" aria-label="Kembali ke halaman sebelumnya">
+          <svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg>
+        </a>
+        <div>
+          <h1>Ketersediaan Bed Rawat Inap</h1>
+          <p>RSUP Dr. M. Djamil Padang · Instalasi Rawat Inap</p>
+        </div>
+      </div>
+      <div class="clock">
+        <b id="time">--:--:--</b>
+        <span><i class="live" aria-hidden="true"></i><em id="date">-</em></span>
+      </div>
+    </header>
+
+    <section class="sum" aria-label="Ringkasan bed">
+      <div class="sum-card" style="--c:#2f55bd;--bg:#e6effd">
+        <div class="sum-top"><span>Total Tersedia</span></div>
+        <b class="sum-val num">{{ total_bed }}</b>
+      </div>
+      <div class="sum-card" style="--c:#b84545;--bg:#fcecec">
+        <div class="sum-top"><span>Total Terisi</span><em class="num">{{ persen_isi }}%</em></div>
+        <b class="sum-val num">{{ total_ranap }}</b>
+      </div>
+      <div class="sum-card" style="--c:#2f7a50;--bg:#e5f5ec">
+        <div class="sum-top"><span>Total Sisa</span><em class="num">{{ persen_sisa }}%</em></div>
+        <b class="sum-val num">{{ total_sisa }}</b>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <p class="count">Menampilkan {{ rooms|length }} ruangan</p>
+      <div class="legend" aria-label="Keterangan okupansi">
+        <span style="--c:#1fa971">&lt; 75%</span>
+        <span style="--c:#f0a020">75 - 99%</span>
+        <span style="--c:#e04848">100%</span>
+      </div>
+    </div>
+
+    <div class="two">
+      {% for column in room_columns %}
+        <section class="box" role="table">
+          <div class="row head" role="row">
+            <span role="columnheader">No.</span>
+            <span role="columnheader">Ruangan &amp; Instalasi</span>
+            <span role="columnheader" class="tengah">Kapasitas</span>
+            <span role="columnheader" class="tengah">Terisi</span>
+            <span role="columnheader" class="tengah">Kosong</span>
+            <span role="columnheader">Okupansi</span>
+            <span role="columnheader" aria-label="Aksi"></span>
+          </div>
+          {% for room in column %}
+            <div class="row data" role="row" style="--c:{{ room.warna }};--p:{{ room.persen }}%">
+              <span role="cell" class="num">{{ room.no }}</span>
+              <span role="cell" class="nama">
+                <b>{{ room.ruangan }}</b>
+                <small>{{ room.instalasi }}</small>
+              </span>
+              <span role="cell" class="tengah angka num">{{ room.slot }}</span>
+              <span role="cell" class="tengah angka num">{{ room.terisi }}</span>
+              <span role="cell" class="tengah kosong num">{{ room.sisa }}</span>
+              <span role="cell" class="occ">
+                <span class="occ-bar" aria-hidden="true"><i></i></span>
+                <small class="num">{{ room.persen }}%</small>
+              </span>
+              <span role="cell">
+                <a class="btn" title="Lihat Pasien" aria-label="Lihat pasien {{ room.ruangan }}" href="{{ url_for('detailpasienranapruangan', bed_group_id=room.bed_group_id) }}">
+                  <svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+                </a>
+              </span>
+            </div>
+          {% endfor %}
+        </section>
+      {% endfor %}
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='ruanganlistranapnew.js') }}"></script>
+</body>
+</html>

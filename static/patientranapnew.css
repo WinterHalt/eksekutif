@@ -1,0 +1,204 @@
+/* Daftar Pasien Rawat Inap */
+
+/* Dasar */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  min-height: 100vh;
+  padding: 32px 20px 40px;
+  background:
+    radial-gradient(900px 420px at 85% -10%, #dfeafd 0%, transparent 65%),
+    radial-gradient(700px 380px at -5% 0%, #e3f6ef 0%, transparent 60%),
+    #f2f5fa;
+  color: #0e1a2e;
+  font: 15px/1.4 "Merriweather", Georgia, serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 1760px;
+  margin: 0 auto;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ikon SVG inline (pengganti Bootstrap Icons) */
+.ic {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+  flex: none;
+}
+
+
+/* Header */
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 6px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand h1 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  line-height: 1.15;
+}
+
+.brand p {
+  margin-top: 4px;
+  color: #6a788f;
+  font-size: 14px;
+}
+
+.back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #e3e9f2;
+  border-radius: 13px;
+  background: #fff;
+  color: #0e1a2e;
+  font-size: 18px;
+  box-shadow:
+    0 1px 2px rgba(16, 32, 64, 0.04),
+    0 8px 24px -12px rgba(16, 32, 64, 0.12);
+  transition:
+    transform 0.25s cubic-bezier(0.22, 0.8, 0.3, 1),
+    background 0.2s,
+    color 0.2s;
+}
+
+.back:hover {
+  background: #e8f0fe;
+  color: #2f6fed;
+  transform: translateX(-3px);
+}
+
+.back:focus-visible {
+  outline: 2px solid #2f6fed;
+  outline-offset: 2px;
+}
+
+.hospital {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: #e8f0fe;
+  color: #2f6fed;
+  font-size: 22px;
+}
+
+.clock {
+  text-align: right;
+}
+
+.clock b {
+  display: block;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #6a788f;
+  font-size: 13px;
+}
+
+.clock em {
+  font-style: normal;
+}
+
+.live {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #1fa971;
+  animation: live 2s infinite;
+}
+
+@keyframes live {
+  0% {
+    box-shadow: 0 0 0 0 rgba(31, 169, 113, 0.5);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 8px rgba(31, 169, 113, 0);
+  }
+}
+
+
+/* Dua tabel */
+.count { color: #6a788f; font-size: 13px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+.box { overflow-x: auto; background: #fff; border: 1px solid #e3e9f2; border-radius: 16px; }
+table { width: 100%; min-width: 620px; border-collapse: collapse; }
+th, td { padding: 14px 10px; border-bottom: 1px solid #d3e6f4; line-height: 2; text-align: left; vertical-align: middle; overflow-wrap: break-word; }
+th { color: #6a788f; font-size: 13px; font-weight: 600; }
+th:first-child, td:first-child { width: 1%; padding-left: 20px; }
+th:last-child, td:last-child { width: 1%; padding-right: 20px; text-align: right; white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr { background: #eaf5fc; }
+tbody tr:hover { background: #d8ecfa; }
+td b { display: block; font-weight: 600; }
+td small { display: block; color: #6a788f; font-size: 13px; line-height: 2; }
+
+@media (max-width: 1300px) { .two { grid-template-columns: 1fr; } }
+
+/* Responsif */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 560px) {
+  body {
+    padding: 20px 14px 32px;
+  }
+
+  .clock b {
+    font-size: 24px;
+  }
+}

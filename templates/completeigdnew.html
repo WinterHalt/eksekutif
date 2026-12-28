@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="refresh" content="300">
+  <title>Dashboard Instalasi Gawat Darurat · RSUP Dr M Djamil Padang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:opsz@18..144&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='completeigdnew.css') }}">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-arrow-left" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"/></symbol>
+    </defs>
+  </svg>
+  <header>
+    <div class="brand">
+      <a class="back" href="{{ url_for('igddashboardnew') }}" aria-label="Kembali ke dashboard">
+        <svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg>
+      </a>
+      <div>
+        <h1>Dashboard Instalasi Gawat Darurat</h1>
+        <div class="sub">RSUP Dr. M. Djamil Padang</div>
+      </div>
+    </div>
+    <div class="tools"><div class="clock"><b id="jam">--:--:--</b><span class="sub" id="tgl">-</span></div></div>
+  </header>
+
+  <main id="main">
+    <section class="panel" id="pIgd" data-panel="igd">
+      <div class="ph">
+        <div class="ph-title"><h2>Pasien Instalasi Gawat Darurat</h2></div>
+        <div class="stats">
+          <button type="button" class="stat on" data-f=""><b>{{ panel.igd.total }}</b><span>Masih di IGD</span></button>
+          <button type="button" class="stat m" data-f="Merah"><b>{{ panel.igd.merah }}</b><span>Triase Merah</span></button>
+          <button type="button" class="stat k" data-f="Kuning"><b>{{ panel.igd.kuning }}</b><span>Triase Kuning</span></button>
+          <button type="button" class="stat h" data-f="Hijau"><b>{{ panel.igd.hijau }}</b><span>Triase Hijau</span></button>
+        </div>
+      </div>
+      <div class="body" id="bIgd">
+        <table>
+          <thead><tr><th class="c-no">No</th><th>Pasien</th><th>Dokter</th><th class="c-reg">Daftar &amp; Keluar</th><th>Lama di IGD</th><th>Disposisi</th></tr></thead>
+          <tbody>
+            {% for row in igdpatients %}
+              <tr class="row {{ row.kelas }}" data-warna="{{ row.kelas }}">
+                <td class="c-no"></td>
+                <td class="ml"><b class="rm">{{ row.patient_id }}</b><div>{{ row.patient_name }}</div></td>
+                <td class="ml">{{ row.triage }}<div class="small">{{ row.dpjp }}</div></td>
+                <td class="c-reg ml nw">{{ row.registrasi }}<div class="small">{{ row.keluar }}</div></td>
+                <td class="nw lama" data-menit="{{ row.menit }}" data-late="1">{% if row.telat %}<span class="late">{{ row.lama }}</span>{% else %}{{ row.lama }}{% endif %}</td>
+                <td>{{ row.disposisi }}</td>
+              </tr>
+            {% endfor %}
+            <tr class="kosong-row" {% if igdpatients %}hidden{% endif %}><td colspan="6" class="kosongnya">Tidak ada pasien</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div id="split" title="Geser untuk mengatur lebar"></div>
+
+    <section class="panel" id="pHcu" data-panel="hcu">
+      <div class="ph">
+        <div class="ph-title"><h2>HCU Instalasi Gawat Darurat Intermediate</h2></div>
+        <div class="stats">
+          <button type="button" class="stat on" data-f=""><b>{{ panel.hcu.total }}</b><span>Pasien di HCU</span></button>
+          <button type="button" class="stat m" data-f="Merah"><b>{{ panel.hcu.merah }}</b><span>Triase Merah</span></button>
+          <button type="button" class="stat k" data-f="Kuning"><b>{{ panel.hcu.kuning }}</b><span>Triase Kuning</span></button>
+          <button type="button" class="stat h" data-f="Hijau"><b>{{ panel.hcu.hijau }}</b><span>Triase Hijau</span></button>
+        </div>
+      </div>
+      <div class="body" id="bHcu">
+        <table id="tHcu">
+          <thead><tr><th class="c-no">No</th><th>Pasien</th><th>Layanan / DPJP Ranap</th><th>Bed</th><th class="c-reg">Masuk Ranap</th><th>Lama Ranap</th></tr></thead>
+          <tbody>
+            {% for row in hcupatients %}
+              <tr class="row {{ row.kelas }}" data-warna="{{ row.kelas }}">
+                <td class="c-no"></td>
+                <td class="ml"><b class="rm">{{ row.patient_id }}</b><div>{{ row.patient_name }}</div></td>
+                <td class="ml">{{ row.triage }}<div class="small">{{ row.dpjp_ranap }}</div></td>
+                <td>{{ row.bed }}</td>
+                <td class="c-reg ml nw">{{ row.masuk_ranap }}<div class="small">{{ row.tanggal_masuk }}</div></td>
+                <td class="nw">{{ row.lama_ranap_hari }} hari</td>
+              </tr>
+            {% endfor %}
+            <tr class="kosong-row" {% if hcupatients %}hidden{% endif %}><td colspan="6" class="kosongnya">Tidak ada pasien</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='completeigdnew.js') }}"></script>
+</body>
+</html>

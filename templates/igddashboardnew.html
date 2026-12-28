@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hospital Command Center · RSUP Dr M Djamil Padang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:opsz@18..144&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='igddashboardnew.css') }}">
+</head>
+<body>
+
+<!-- Sprite ikon (dari Bootstrap Icons, MIT) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-plus" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2Z"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8z"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M14 2.5a.5.5 0 0 0-.5-.5h-6a.5.5 0 0 0 0 1h4.793L2.146 13.146a.5.5 0 0 0 .708.708L13 3.707V8.5a.5.5 0 0 0 1 0v-6z"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 24 24"><path d="M17 3l4 4-4 4M21 7H8a4 4 0 0 0-4 4M7 21l-4-4 4-4M3 17h13a4 4 0 0 0 4-4"/></symbol>
+    <symbol id="i-person" viewBox="0 0 16 16"><path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4Zm-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10c-2.29 0-3.516.68-4.168 1.332-.678.678-.83 1.418-.832 1.664h10Z"/></symbol>
+  </defs>
+</svg>
+
+<main class="board">
+
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></span>
+      <div>
+        <h1>Hospital Command Center</h1>
+        <p>Rumah Sakit Umum Pusat Dr M Djamil Padang</p>
+      </div>
+    </div>
+    <div class="clock">
+      <b id="time">--:--:--</b>
+      <span><i class="live" aria-hidden="true"></i><em id="date">-</em></span>
+    </div>
+  </header>
+
+  <!-- Baris 1: 4 kartu angka -->
+  <section class="kpis" aria-label="Ringkasan">
+    <div class="card kpi"><span>Total Kunjungan Instalasi Gawat Darurat</span><b class="num">{{ total_kunjungan }}</b></div>
+    <div class="card kpi"><span>Total Pulang Instalasi Gawat Darurat</span><b class="num">{{ total_pasien_pulang }}</b></div>
+    <div class="card kpi"><span>Total Rawat Inap Instalasi Gawat Darurat</span><b class="num">{{ total_ranap_bangsal }}</b></div>
+    <a class="card kpi k-late" href="#" title="Persentase pasien dengan waktu tunggu / response time ≥ 3 jam">
+      <span>Waktu Tunggu ≥ 3 Jam</span>
+      <b class="num">{{ losexcededpct }} %</b>
+    </a>
+  </section>
+
+  <!-- Baris 2: triase medis, bed IGD, bed rawat inap -->
+  <div class="grid">
+
+    <!-- Triase (flip): depan = Triase Warna, belakang = Kelompok Medis -->
+    <div class="flip flip-triase">
+      <div class="flip-inner">
+
+        <!-- Depan: triase warna -->
+        <section class="card c-triase face front" aria-label="Triase warna">
+          <div class="head"><h2>Triase Warna</h2>
+            <div class="head-r">
+              <a class="flipbtn flipbtn-p" href="{{ url_for('daftarpatient') }}" aria-label="Daftar Pasien Instalasi Gawat Darurat (Extended)" title="Daftar Pasien Instalasi Gawat Darurat (Extended)"><svg class="ic" aria-hidden="true"><use href="#i-person"/></svg></a>
+              <button class="flipbtn" type="button" aria-label="Balik ke Kelompok Medis"><svg class="ic" aria-hidden="true"><use href="#i-flip"/></svg></button>
+            </div></div>
+          <div class="triage t2">
+            <a class="tile t-merah" href="{{ url_for('patientcoloring', color='merah') }}"><span>Merah</span><b class="num">{{ triage_merah }}</b><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+            <a class="tile t-kuning" href="{{ url_for('patientcoloring', color='kuning') }}"><span>Kuning</span><b class="num">{{ triage_kuning }}</b><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+            <a class="tile t-hijau" href="{{ url_for('patientcoloring', color='hijau') }}"><span>Hijau</span><b class="num">{{ triage_hijau }}</b><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+            <a class="tile t-doa" href="{{ url_for('patientcoloring', color='hitam') }}"><span>Death on Arrival</span><b class="num">{{ total_doa }}</b><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+          </div>
+          <a class="shortcut" href="{{ url_for('patientriage') }}"><span>Daftar Pasien Instalasi Gawat Darurat</span><svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        </section>
+
+        <!-- Belakang: kelompok medis -->
+        <section class="card c-triase face back" aria-label="Kelompok medis">
+          <div class="head"><h2>Kelompok Medis</h2>
+            <div class="head-r">
+              <a class="flipbtn flipbtn-p" href="{{ url_for('daftarpatient') }}" aria-label="Daftar Pasien Instalasi Gawat Darurat (Extended)" title="Daftar Pasien Instalasi Gawat Darurat (Extended)"><svg class="ic" aria-hidden="true"><use href="#i-person"/></svg></a>
+              <button class="flipbtn" type="button" aria-label="Balik ke Triase Warna"><svg class="ic" aria-hidden="true"><use href="#i-flip"/></svg></button>
+            </div></div>
+          <div class="triage">
+            <a class="tile t-surgikal" href="{{ url_for('patientriage', triase='Surgikal') }}"><span>Surgikal</span><b class="num">{{ triase_surgikal }}</b><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+            <a class="tile t-medikal" href="{{ url_for('patientriage', triase='Medikal') }}"><span>Medikal</span><b class="num">{{ triase_medikal }}</b><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+            <a class="tile t-resusitasi" href="{{ url_for('patientriage', triase='Resusitasi') }}"><span>Resusitasi</span><b class="num">{{ triase_resusitasi }}</b><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+            <a class="tile t-obgyn" href="{{ url_for('patientriage', triase='Obgin') }}"><span>Obgyn</span><b class="num">{{ triase_kebidanan }}</b><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+            <a class="tile t-anak" href="{{ url_for('patientriage', triase='Anak') }}"><span>Anak</span><b class="num">{{ triase_anak }}</b><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+            <a class="tile t-forensik" href="{{ url_for('patientriage', triase='Forensik') }}"><span>Forensik</span><b class="num">{{ triase_forensik }}</b><svg class="ic" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+          </div>
+          <a class="shortcut" href="{{ url_for('patientriage') }}"><span>Daftar Pasien Instalasi Gawat Darurat</span><svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- Bed IGD (isi manual) -->
+  <section class="card c-bed" aria-label="Ketersediaan bed Instalasi Gawat Darurat">
+    <h2>Ketersediaan Bed Instalasi Gawat Darurat</h2>
+    <table class="tbl">
+      <thead>
+        <tr><th>Triase</th><th>Terisi</th><th>Total</th><th>Sisa</th></tr>
+      </thead>
+      <tbody>
+        {% for row in bed_igd %}
+          <tr>
+            <td>{{ row.ruangan }}</td>
+            <td class="o">{{ row.terisi }}</td>
+            <td class="dim">{{ row.slot }}</td>
+            <td class="s">{{ row.sisa }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <a class="shortcut" href="{{ url_for('detailpasienranapruangan', bed_group_id=48) }}"><span>Daftar Pasien High Care Unit Intermediate</span><svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+  </section>
+
+    <!-- Rawat inap (flip): depan = Pasien Hari Ini, belakang = Ketersediaan Bed -->
+    <div class="flip">
+      <div class="flip-inner">
+
+        <!-- Depan: pasien hari ini -->
+        <section class="card c-bed face front" aria-label="Pasien hari ini">
+          <div class="head"><h2>Pasien Hari Ini</h2>
+            <button class="flipbtn" type="button" aria-label="Balik ke Ketersediaan Bed Rawat Inap"><svg class="ic" aria-hidden="true"><use href="#i-flip"/></svg></button></div>
+          <div class="bs">
+            <div class="bs-i bs-total"><span>Total Rawat Inap</span><em class="num" style="display:none">{{ pct_terisi }}%</em><b class="num">{{ total_ranap }}</b></div>
+            <div class="bs-i bs-masuk"><span>Total Masuk Rawat Inap</span><em class="num" style="display:none">{{ ranap_masuk_pct }}%</em><b class="num">{{ total_ipd_in }}</b></div>
+            <div class="bs-i bs-keluar"><span>Total Keluar Rawat Inap</span><em class="num" style="display:none">{{ ranap_keluar_pct }}%</em><b class="num">{{ total_ipd_out }}</b></div>
+          </div>
+          <a class="shortcut" href="{{ url_for('listruangranap') }}"><span>Ketersediaan Tempat Tidur</span><svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        </section>
+
+        <!-- Belakang: ketersediaan bed rawat inap -->
+        <section class="card c-bed face back" aria-label="Ketersediaan bed rawat inap">
+          <div class="head"><h2>Ketersediaan Bed Rawat Inap</h2>
+            <button class="flipbtn" type="button" aria-label="Balik ke Pasien Hari Ini"><svg class="ic" aria-hidden="true"><use href="#i-flip"/></svg></button></div>
+          <div class="bs">
+            <div class="bs-i bs-total"><span>Total Tersedia</span><b class="num">{{ total_bed }}</b></div>
+            <div class="bs-i bs-terisi"><span>Total Terisi</span><em class="num">{{ pct_terisi }}%</em><b class="num">{{ total_ranap }}</b></div>
+            <div class="bs-i bs-sisa"><span>Total Sisa</span><em class="num">{{ pct_sisa }}%</em><b class="num">{{ total_sisa }}</b></div>
+          </div>
+          <a class="shortcut" href="{{ url_for('listruangranap') }}"><span>Ketersediaan Tempat Tidur</span><svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        </section>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Baris 3: Instalasi Bedah Sentral (isi manual) -->
+  <section class="card" aria-label="Instalasi Bedah Sentral">
+    <div class="ibs-head">
+      <h2>Dashboard Instalasi Bedah Sentral</h2>
+      <a class="shortcut" href="{{ url_for('dashboardibs') }}"><span>Buka Dashboard Lengkap</span><svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+    </div>
+
+    <div class="flow">
+      <div class="stage s-jadwal"><span>Belum Mulai</span><b class="num">{{ jumlah_operasi }}</b><small>Masih di Ruangan</small></div>
+      <div class="stage s-tiba"><span>Kamar Terima</span><b class="num">{{ pasien_tiba_bedah }}</b><small>Telah di Instalasi Bedah Sentral</small></div>
+      <div class="stage s-jalan"><span>Sedang Berlangsung</span><b class="num">{{ pasien_lagi_bedah }}</b><small>Operasi Sedang Berlangsung</small></div>
+      <div class="stage s-pacu"><span>Pemulihan</span><b class="num">{{ pasien_pemulihan }}</b><small>Pasien Pasca Operasi</small></div>
+      <div class="stage s-selesai"><span>Operasi Selesai</span><b class="num">{{ pasien_telah_ranap }}</b><small>Operasi Selesai &amp; Pasien Selesai</small></div>
+    </div>
+
+    <div class="prog" style="display:none">
+      <div class="prog-meta">
+        <span>Total operasi hari ini: <b class="num">0</b></span>
+        <span><b class="num">0%</b> sudah kembali ke ranap</span>
+      </div>
+      <div class="bar">
+        <i class="s-selesai" style="flex:0"></i>
+        <i class="s-pacu" style="flex:0"></i>
+        <i class="s-jalan" style="flex:0"></i>
+        <i class="s-tiba" style="flex:0"></i>
+        <i class="s-jadwal" style="flex:0"></i>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="{{ url_for('static', filename='igddashboardnew.js') }}"></script>
+</body>
+</html>

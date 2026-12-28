@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="300">
+  <title>Daftar Pasien Rawat Inap · RSUP Dr M Djamil Padang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:opsz@18..144&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='patientranapnew.css') }}">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-arrow-left" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"/></symbol>
+      <symbol id="i-hospital" viewBox="0 0 16 16"><path d="M5 1a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1a1 1 0 0 1 1 1v4h3a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h3V3a1 1 0 0 1 1-1zm2 14h2v-3H7zm3 0h1V3H5v12h1v-3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1zm0-14H6v1h4zm2 7v7h3V8zm-8 7V8H1v7z"/></symbol>
+    </defs>
+  </svg>
+
+  <main class="board">
+    <header class="top">
+      <div class="brand">
+        <a class="back" href="javascript:history.back()" aria-label="Kembali ke halaman sebelumnya">
+          <svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg>
+        </a>
+        <span class="hospital" aria-hidden="true"><svg class="ic"><use href="#i-hospital"/></svg></span>
+        <div>
+          <h1>Daftar Pasien Rawat Inap · {{ ruangan_name }}</h1>
+          <p>RSUP Dr. M. Djamil Padang · Instalasi Rawat Inap</p>
+        </div>
+      </div>
+      <div class="clock">
+        <b id="time">--:--:--</b>
+        <span><i class="live" aria-hidden="true"></i><em id="date">-</em></span>
+      </div>
+    </header>
+
+    <p class="count">Menampilkan {{ patients|length }} pasien</p>
+    <div class="two">
+      {% for column in patient_columns %}
+        <section class="box">
+          <table>
+            <thead><tr><th>No.</th><th>Nama &amp; RM</th><th>Ruangan &amp; Bed</th><th>DPJP</th><th>Lama &amp; Masuk</th></tr></thead>
+            <tbody>
+              {% for patient in column %}
+                <tr>
+                  <td class="num">{{ patient.no }}</td>
+                  <td><b>{{ patient.patient_masked }}</b><small class="num">{{ patient.patient_id }}</small></td>
+                  <td><b>{{ patient.ruangan }}</b><small>{{ patient.bed }}</small></td>
+                  <td>{{ patient.dpjp }}</td>
+                  <td class="num"><b>{{ patient.lama }} Hari</b><small>{{ patient.tanggal }}</small></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </section>
+      {% endfor %}
+    </div>
+  </main>
+  <script src="{{ url_for('static', filename='patientranapnew.js') }}"></script>
+</body>
+</html>

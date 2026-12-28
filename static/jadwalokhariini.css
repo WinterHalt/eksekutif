@@ -1,0 +1,510 @@
+/* Jadwal Operasi Hari Ini (IBS) */
+
+/* Dasar */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  min-height: 100vh;
+  padding: 32px 20px 40px;
+  background:
+    radial-gradient(900px 420px at 85% -10%, #dfeafd 0%, transparent 65%),
+    radial-gradient(700px 380px at -5% 0%, #e3f6ef 0%, transparent 60%),
+    #f2f5fa;
+  color: #0e1a2e;
+  font: 15px/1.4 "Merriweather", Georgia, serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 1760px;
+  margin: 0 auto;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ikon SVG inline (pengganti Bootstrap Icons) */
+.ic {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+  flex: none;
+}
+
+
+/* Header */
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 6px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand h1 {
+  font-size:15px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  line-height: 1.15;
+}
+
+.brand p {
+  margin-top: 4px;
+  color: #6a788f;
+  font-size:15px;
+}
+
+.back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #e3e9f2;
+  border-radius: 13px;
+  background: #fff;
+  color: #0e1a2e;
+  font-size:15px;
+  box-shadow:
+    0 1px 2px rgba(16, 32, 64, 0.04),
+    0 8px 24px -12px rgba(16, 32, 64, 0.12);
+  transition:
+    transform 0.25s cubic-bezier(0.22, 0.8, 0.3, 1),
+    background 0.2s,
+    color 0.2s;
+}
+
+.back:hover {
+  background: #e8f0fe;
+  color: #2f6fed;
+  transform: translateX(-3px);
+}
+
+.back:focus-visible {
+  outline: 2px solid #2f6fed;
+  outline-offset: 2px;
+}
+
+.hospital {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: #e8f0fe;
+  color: #2f6fed;
+  font-size:15px;
+}
+
+.clock {
+  text-align: right;
+}
+
+.clock b {
+  display: block;
+  font-size:15px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #6a788f;
+  font-size:15px;
+}
+
+.clock em {
+  font-style: normal;
+}
+
+.live {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #1fa971;
+  animation: live 2s infinite;
+}
+
+@keyframes live {
+  0% {
+    box-shadow: 0 0 0 0 rgba(31, 169, 113, 0.5);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 8px rgba(31, 169, 113, 0);
+  }
+}
+
+
+/* Kartu tabel */
+.card {
+  background: #fff;
+  border: 1px solid #e3e9f2;
+  border-radius: 20px;
+  box-shadow:
+    0 1px 2px rgba(16, 32, 64, 0.04),
+    0 8px 24px -12px rgba(16, 32, 64, 0.12);
+}
+
+.table-card {
+  padding: 18px 0 6px;
+  overflow: hidden;
+}
+
+/* Toolbar: jumlah operasi (kiri) + pencarian (kanan) */
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0 28px 18px;
+}
+
+.count {
+  color: #6a788f;
+  font-size:15px;
+}
+
+.count b {
+  color: #0e1a2e;
+  font-weight: 700;
+}
+
+.search {
+  position: relative;
+  width: 280px;
+  max-width: 100%;
+}
+
+.search .ic {
+  position: absolute;
+  top: 50%;
+  left: 13px;
+  transform: translateY(-50%);
+  color: #8a97ac;
+  font-size:15px;
+  pointer-events: none;
+}
+
+.search input {
+  width: 100%;
+  height: 40px;
+  padding: 0 14px 0 36px;
+  border: 1px solid #e3e9f2;
+  border-radius: 12px;
+  background: #f6f8fc;
+  color: #0e1a2e;
+  font: inherit;
+  font-size:15px;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    box-shadow 0.2s;
+}
+
+.search input::placeholder {
+  color: #8a97ac;
+}
+
+.search input:hover {
+  border-color: #cfd9e8;
+}
+
+.search input:focus {
+  outline: none;
+  border-color: #2f6fed;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(47, 111, 237, 0.12);
+}
+
+
+/* Tabel (kolom .fit menyusut sesuai isi, sisanya berbagi ruang dan boleh wrap) */
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  padding: 12px 18px 14px;
+  background: #f6f8fc;
+  border-top: 1px solid #e3e9f2;
+  border-bottom: 1px solid #e3e9f2;
+  color: #6a788f;
+  font-size:15px;
+  font-weight: 600;
+  text-align: left;
+}
+
+/* Header dua tingkat: kelompok "Dokter" */
+th.grp {
+  border-bottom: 1px solid #e3e9f2;
+  /* text-align: center; */
+}
+
+thead tr + tr th {
+  border-top: 0;
+}
+
+/* Nama boleh turun baris (line-height 1.5 supaya ada jarak antar baris) */
+.nw {
+  white-space: normal;
+}
+
+td {
+  padding: 18px 18px;
+  border-bottom: 1px solid #e3e9f2;
+  vertical-align: middle;
+  overflow-wrap: break-word;
+  transition: background 0.2s;
+}
+
+/* Kolom pasien: dapat ruang lebih */
+.pasien {
+  width: 11%;
+  line-height: 2;
+}
+
+/* Kolom dokter: padding dikurangi sedikit agar ruangnya pindah ke pasien */
+.dok {
+  padding-left: 12px;
+  padding-right: 12px;
+  font-size:15px;
+  line-height: 2;
+}
+
+/* Lebar dokter secukupnya; anestesi sedikit lebih panjang */
+.col-op {
+  width: 17%;
+}
+
+.col-an {
+  width: 17%;
+}
+
+/* Layar sedang: nama dokter boleh turun baris supaya semua kolom muat tanpa scroll */
+@media (max-width: 1500px) {
+  .nw {
+    white-space: normal;
+  }
+}
+
+/* Layar kecil (HP): baru boleh scroll samping */
+@media (max-width: 900px) {
+  table {
+    min-width: 900px;
+  }
+
+  .nw {
+    white-space: nowrap;
+  }
+}
+
+th:first-child,
+td:first-child {
+  padding-left: 28px;
+}
+
+th:last-child,
+td:last-child {
+  padding-right: 28px;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Warna baris berdasarkan status_ok (soft palette) */
+tbody tr.row-kuning td  { background: #ffe58a; border-bottom-color: #ffde6b; }  /* 1 Tiba di Ruang Terima */
+tbody tr.row-merah td   { background: #fd9b9b; border-bottom-color: #fd7d7d; }  /* 2 Operasi Berlangsung */
+tbody tr.row-hijau td   { background: #93f9c4; border-bottom-color: #76f8b4; }  /* 3 Pasien Pemulihan */
+tbody tr.row-biru td    { background: #96c3fd; border-bottom-color: #78b2fc; }  /* 4 Operasi Selesai */
+tbody tr.row-putih td   { background: #f9c682; border-bottom-color: #f8b865; }  /* default / Terjadwal */
+tbody tr.row-terakota td { background: #f1d6ca; border-bottom-color: #e4bdac; }  /* Tunda */
+tbody tr.row-abu td     { background: #e8eaee; border-bottom-color: #d2d6dd; }  /* Batal */
+
+tbody tr.row-kuning:hover td  { background: #ffe070; }
+tbody tr.row-merah:hover td   { background: #fd8282; }
+tbody tr.row-hijau:hover td   { background: #7bf8b6; }
+tbody tr.row-biru:hover td    { background: #7db5fc; }
+tbody tr.row-putih:hover td   { background: #f8ba6a; }
+tbody tr.row-terakota:hover td { background: #ebc5b5; }
+tbody tr.row-abu:hover td     { background: #dcdfe5; }
+
+/* Lampu status (titik berdenyut) di kiri teks status, warna mengikuti warna baris */
+tbody tr.row-kuning   { --dot: #e0a100; }
+tbody tr.row-merah    { --dot: #f5383e; }
+tbody tr.row-hijau    { --dot: #0cbc75; }
+tbody tr.row-biru     { --dot: #246bf8; }
+tbody tr.row-putih    { --dot: #e39834; }
+tbody tr.row-terakota { --dot: #c8654a; }
+tbody tr.row-abu      { --dot: #8a94a6; }
+
+.st {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.dot {
+  position: relative;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--dot, #8a94a6);
+}
+
+.dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--dot, #8a94a6);
+  animation: dot-pulse 2s infinite;
+}
+
+@keyframes dot-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70%,
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+/* Baris kosong tetap putih (harus setelah aturan warna di atas) */
+tbody tr.empty td,
+tbody tr.empty:hover td {
+  background: #fff;
+}
+
+/* Hover: garis aksen di tepi kiri */
+tbody tr td:first-child {
+  box-shadow: inset 3px 0 0 transparent;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+
+tbody tr:hover td:first-child {
+  box-shadow: inset 3px 0 0 #2f6fed;
+}
+
+.fit {
+  width: 1%;
+  white-space: nowrap;
+}
+
+td b {
+  font-weight: 700;
+}
+
+/* Kolom Tanggal & Jam (satu kolom, dua baris) */
+.tgl .jam {
+  display: block;
+  font-size:15px;
+}
+
+.tgl-sub {
+  display: block;
+  margin-top: 2px;
+  color: #4a5a75;
+  font-size:15px;
+}
+
+/* Kolom No urut */
+.no {
+  padding-right: 4px;
+  color: #6a788f;
+  text-align: center;
+}
+
+td.no {
+  font-weight: 700;
+}
+
+/* Nomor rekam medis dibuat tampil seperti kode */
+.mrn {
+  color: #4a5a75;
+  font-size:15px;
+  letter-spacing: 0.2px;
+}
+
+
+/* Kosong */
+.empty td {
+  padding: 48px 28px;
+  color: #6a788f;
+  text-align: center;
+}
+
+.empty[hidden] {
+  display: none;
+}
+
+
+/* Responsif */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 560px) {
+  body {
+    padding: 20px 14px 32px;
+  }
+
+  .clock b {
+    font-size:15px;
+  }
+
+  .toolbar {
+    padding: 0 20px 16px;
+  }
+
+  .search {
+    width: 100%;
+  }
+}

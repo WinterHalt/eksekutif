@@ -1,0 +1,818 @@
+/* Dasar */
+:root {
+  --text: #0e1a2e;
+  --muted: #5d6b82;
+  --line: #e3e9f2;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  min-height: 100vh;
+  padding: 32px 28px 40px;
+  background:
+    radial-gradient(900px 420px at 85% -10%, #dfeafd 0%, transparent 65%),
+    radial-gradient(700px 380px at -5% 0%, #e3f6ef 0%, transparent 60%),
+    #f2f5fa;
+  color: var(--text);
+  font: 15px/1.4 "Merriweather", Georgia, serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.num,
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ikon SVG inline (pengganti Bootstrap Icons) */
+.ic {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+  flex: none;
+}
+
+
+/* Header */
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 6px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand h1 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  line-height: 1.15;
+}
+
+.brand p {
+  margin-top: 6px;
+  font-size: 14px;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: #e5484d;
+  color: #fff;
+  font-size: 28px;
+  box-shadow: 0 8px 18px -8px rgba(229, 72, 77, 0.7);
+}
+
+.clock {
+  text-align: right;
+}
+
+.clock b {
+  display: block;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.clock em {
+  font-style: normal;
+}
+
+.live {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #1fa971;
+  animation: live 2s infinite;
+}
+
+@keyframes live {
+  0% {
+    box-shadow: 0 0 0 0 rgba(31, 169, 113, 0.5);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 8px rgba(31, 169, 113, 0);
+  }
+}
+
+
+/* Kartu (muncul bergantian setelah .ready dipasang oleh JS) */
+.card {
+  --i: 0;
+  padding: 28px 30px 30px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow:
+    0 1px 2px rgba(16, 32, 64, 0.04),
+    0 8px 24px -12px rgba(16, 32, 64, 0.12);
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.ready .card {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 0.8, 0.3, 1),
+    transform 0.55s cubic-bezier(0.22, 0.8, 0.3, 1),
+    box-shadow 0.25s,
+    border-color 0.2s;
+  transition-delay: calc(var(--i) * 55ms);
+}
+
+.ready .card.settled {
+  transition-delay: 0s;
+}
+
+.card:hover {
+  box-shadow:
+    0 1px 2px rgba(16, 32, 64, 0.05),
+    0 16px 34px -14px rgba(16, 32, 64, 0.2);
+}
+
+.card h2 {
+  margin-bottom: 20px;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+
+/* Baris 1: 4 kartu angka */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 22px 16px;
+}
+
+.kpi span {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.kpi b {
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -1.5px;
+  line-height: 1.1;
+}
+
+.kpi small {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+/* Kartu "Waktu Tunggu >= 3 Jam": satu-satunya kartu angka yang bisa diklik */
+.k-late {
+  position: relative;
+  background: #fdecec;
+  border-color: #f2c9cb; /* fallback */
+  border-color: color-mix(in srgb, #e5484d 28%, #e3e9f2);
+  cursor: pointer;
+}
+
+.k-late::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #e5484d;
+  animation: ping 2.2s infinite;
+}
+
+@keyframes ping {
+  0% {
+    box-shadow: 0 0 0 0 rgba(229, 72, 77, 0.5);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 9px rgba(229, 72, 77, 0);
+  }
+}
+
+.ready .k-late {
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 0.8, 0.3, 1),
+    transform 0.3s cubic-bezier(0.22, 0.8, 0.3, 1),
+    box-shadow 0.3s,
+    border-color 0.2s;
+  transition-delay: calc(var(--i) * 55ms);
+}
+
+.ready .k-late.settled {
+  transition-delay: 0s;
+}
+
+.k-late:hover {
+  transform: translateY(-3px);
+  border-color: #e5484d;
+  box-shadow: 0 14px 26px -16px #e5484d;
+}
+
+.k-late:active {
+  transform: scale(0.985);
+}
+
+.k-late:focus-visible {
+  outline: 2px solid #e5484d;
+  outline-offset: 2px;
+}
+
+
+/* Baris 2: tiga panel */
+.grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1.1fr 1.1fr;
+  gap: 22px;
+}
+
+.c-triase,
+.c-bed {
+  display: flex;
+  flex-direction: column;
+}
+
+
+/* Triase medis: 3x3, angka di tengah (6 pastel + merah/kuning/hijau solid) */
+.triage {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-auto-rows: 1fr;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 124px;
+  padding: 18px 16px 14px;
+  border-radius: 16px;
+  background: var(--cb);
+  transition:
+    transform 0.3s cubic-bezier(0.22, 0.8, 0.3, 1),
+    box-shadow 0.3s;
+}
+
+.tile span {
+  position: absolute;
+  top: 15px;
+  left: 18px;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.tile b {
+  padding-top: 10px;
+  font-size: 54px;
+  font-weight: 700;
+  letter-spacing: -2px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.tile .ic {
+  position: absolute;
+  top: 13px;
+  right: 14px;
+  font-size: 16px;
+  opacity: 0;
+  transform: translate(-4px, 4px);
+  transition:
+    opacity 0.2s,
+    transform 0.3s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+a.tile:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 22px -14px var(--c);
+}
+
+a.tile:hover .ic,
+a.tile:focus-visible .ic {
+  opacity: 0.85;
+  transform: none;
+}
+
+a.tile:active {
+  transform: scale(0.97);
+}
+
+a.tile:focus-visible {
+  outline: 2px solid var(--c);
+  outline-offset: 2px;
+}
+
+/* --c = warna utama, --cb = warna latar */
+.t-surgikal   { --c: #2f6fed; --cb: #e8f0fe; }
+.t-resusitasi { --c: #e5484d; --cb: #fdecec; }
+.t-anak       { --c: #e5679f; --cb: #fdebf3; }
+.t-medikal    { --c: #1fa971; --cb: #e4f6ee; }
+.t-obgyn      { --c: #7c5cf0; --cb: #efebfd; }
+.t-forensik   { --c: #56657c; --cb: #eceff5; }
+
+/* Baris ketiga: solid */
+.t-merah  { --c: #e5484d; --cb: #e5484d; color: #fff; }
+.t-kuning { --c: #f2a20c; --cb: #f2a20c; color: #2b1d00; }
+.t-hijau  { --c: #1fa971; --cb: #1fa971; color: #fff; }
+
+
+/* Tabel (IGD) */
+.tbl {
+  width: 100%;
+  margin-bottom: 22px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.tbl th {
+  padding: 0 0 12px 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tbl td {
+  padding: 20px 0 20px 10px;
+  border-bottom: 1px solid #eef2f8;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.tbl th:first-child,
+.tbl td:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.tbl td:first-child {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tbl tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tbl td.dim {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.tbl td.o {
+  color: #c93a40;
+}
+
+.tbl td.s {
+  color: #14855a;
+}
+
+
+/* Rawat inap: 3 section (Total Tersedia, Terisi, Sisa) memenuhi panel */
+.bs {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.bs-i {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 130px;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--cb);
+}
+
+.bs-i span {
+  position: absolute;
+  top: 15px;
+  left: 20px;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.bs-i em {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  color: var(--c);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.bs-i b {
+  padding-top: 8px;
+  color: var(--c);
+  font-size: 52px;
+  font-weight: 700;
+  letter-spacing: -2px;
+  line-height: 1;
+}
+
+.bs-i small {
+  position: absolute;
+  bottom: 14px;
+  left: 20px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.bs-total  { --c: #1f55c4; --cb: #e8f0fe; }
+.bs-terisi { --c: #c93a40; --cb: #fdecec; }
+.bs-sisa   { --c: #12804f; --cb: #e4f6ee; }
+
+
+/* ===== FLIP (Triase & Rawat Inap) ===== */
+.flip {
+  --i: 0;
+  perspective: 1600px;
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.ready .flip {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 0.8, 0.3, 1),
+    transform 0.55s cubic-bezier(0.22, 0.8, 0.3, 1);
+  transition-delay: calc(var(--i) * 55ms);
+}
+
+.ready .flip.settled {
+  transition-delay: 0s;
+}
+
+.flip-inner {
+  display: grid;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+.flip.is-back .flip-inner {
+  transform: rotateY(180deg);
+}
+
+/* Sisi kartu: animasi masuk dipindah ke wrapper .flip */
+.flip .card {
+  grid-area: 1 / 1;
+  opacity: 1;
+  transform: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.ready .flip .card {
+  transition: box-shadow 0.25s, border-color 0.2s;
+  transition-delay: 0s;
+}
+
+.ready .flip .card.back {
+  transform: rotateY(180deg);
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 22px;
+  margin-bottom: 20px;
+}
+
+.head h2 {
+  margin: 0;
+}
+
+.flipbtn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin: -6px 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f2f5fa;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    transform 0.4s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+.flipbtn .ic {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.flipbtn:hover {
+  background: #e8f0fe;
+  transform: rotate(180deg);
+}
+
+.flipbtn:focus-visible {
+  outline: 2px solid #2f6fed;
+  outline-offset: 2px;
+}
+
+/* Grup tombol di kanan judul panel Triase: link ikon orang + tombol flip */
+.head-r {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+a.flipbtn-p {
+  text-decoration: none;
+}
+
+.flipbtn-p .ic {
+  fill: currentColor;
+  stroke: none;
+}
+
+.flipbtn-p:hover {
+  transform: scale(1.08);
+}
+
+/* Triase warna: 2x2 */
+.triage.t2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.t-doa { --c: #1c2433; --cb: #1c2433; color: #fff; }
+
+/* Pasien hari ini (rawat inap, sisi depan) */
+.bs-masuk  { --c: #12804f; --cb: #e4f6ee; }
+.bs-keluar { --c: #a86a00; --cb: #fef3dc; }
+
+/* Angka sisi depan turun sedikit agar jarak label-angka sama dengan panel Ketersediaan Bed */
+.flip .front .bs-i b {
+  padding-top: 16px;
+}
+
+
+/* Tombol pintas di dasar panel */
+.shortcut {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding: 16px 20px;
+  border-radius: 14px;
+  background: #f2f5fa;
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    background 0.2s,
+    transform 0.2s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+.shortcut .ic {
+  font-size: 16px;
+  transition: transform 0.25s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+.shortcut:hover {
+  background: #e8f0fe;
+}
+
+.shortcut:hover .ic {
+  transform: translateX(4px);
+}
+
+.shortcut:active {
+  transform: scale(0.985);
+}
+
+.shortcut:focus-visible {
+  outline: 2px solid #2f6fed;
+  outline-offset: 2px;
+}
+
+
+/* Baris 3: Instalasi Bedah Sentral */
+.ibs-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.ibs-head h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.ibs-head .shortcut {
+  margin: 0;
+  padding: 9px 14px;
+}
+
+.flow {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 18px;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 170px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--cb);
+}
+
+.stage span {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  right: 20px;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.stage small {
+  position: absolute;
+  right: 20px;
+  bottom: 15px;
+  left: 20px;
+  color: #000;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.stage b {
+  padding-bottom: 6px;
+  color: var(--c);
+  font-size: 60px;
+  font-weight: 700;
+  letter-spacing: -2px;
+  line-height: 1;
+}
+
+.s-jadwal  { --c: #1f55c4; --cb: #e8f0fe; --bar: #2f6fed; }
+.s-tiba    { --c: #5b3fd0; --cb: #efebfd; --bar: #7c5cf0; }
+.s-jalan   { --c: #a86a00; --cb: #fef3dc; --bar: #f2a20c; }
+.s-pacu    { --c: #0e7490; --cb: #e0f4f8; --bar: #14a3c4; }
+.s-selesai { --c: #12804f; --cb: #e4f6ee; --bar: #1fa971; }
+
+.prog {
+  margin-top: 26px;
+}
+
+.prog-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.prog-meta b {
+  color: var(--text);
+}
+
+.bar {
+  display: flex;
+  gap: 3px;
+  height: 12px;
+  border-radius: 6px;
+  background: #e9eef6;
+  overflow: hidden;
+}
+
+.bar i {
+  display: block;
+  border-radius: 6px;
+  background: var(--bar);
+}
+
+
+/* Responsif & reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+
+  .card,
+  .flip {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  .kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .flip-triase {
+    grid-column: 1 / -1;
+  }
+
+  .flow {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  body {
+    padding: 20px 14px 32px;
+  }
+
+  .kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .clock {
+    text-align: left;
+  }
+}

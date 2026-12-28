@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="300">
+  <title>Daftar Pasien IGD · RSUP Dr M Djamil Padang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:opsz@18..144&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='patientigd.css') }}">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-arrow-left" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"/></symbol>
+    </defs>
+  </svg>
+
+  <main class="board">
+    <header class="top">
+      <div class="brand">
+        <a class="back" href="{{ url_for('igddashboardnew') }}" aria-label="Kembali ke dashboard">
+          <svg class="ic" aria-hidden="true"><use href="#i-arrow-left"/></svg>
+        </a>
+        <div>
+          <h1>Daftar Pasien IGD</h1>
+          <p>RSUP Dr. M. Djamil Padang · Instalasi Gawat Darurat</p>
+        </div>
+      </div>
+      <div class="clock">
+        <b id="time">--:--:--</b>
+        <span><i class="live" aria-hidden="true"></i><em id="date">-</em></span>
+      </div>
+    </header>
+
+    {% if panel is defined %}
+      <section class="stats" aria-label="Ringkasan kunjungan dan triase pasien IGD">
+        <button type="button" class="stat total aktif" data-filter="semua" aria-pressed="true"><b class="num">{{ panel.total }}</b><span>Total Kunjungan</span></button>
+        <button type="button" class="stat merah" data-filter="merah" aria-pressed="false"><b class="num">{{ panel.merah }}</b><span>Merah</span></button>
+        <button type="button" class="stat kuning" data-filter="kuning" aria-pressed="false"><b class="num">{{ panel.kuning }}</b><span>Kuning</span></button>
+        <button type="button" class="stat hijau" data-filter="hijau" aria-pressed="false"><b class="num">{{ panel.hijau }}</b><span>Hijau</span></button>
+      </section>
+    {% endif %}
+
+    <section class="card table-card">
+      <div class="toolbar">
+        <p class="count">Menampilkan <span id="jumlah">{{ patients|length }}</span> pasien</p>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th class="fit">No.</th>
+              <th class="fit">Rekam Medis</th>
+              <th>Nama</th>
+              <th class="fit">Diteruskan</th>
+              <th>DPJP</th>
+              <th class="fit">Tanggal Registrasi</th>
+              <th class="fit">Waktu Tunggu</th>
+              <th class="fit">Jam Ringkasan Keluar</th>
+              <th class="tl">Tindak Lanjut</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for patient in patients %}
+              <tr class="row-{{ patient.warna }}" data-warna="{{ patient.warna }}" style="font-weight:500; font-size:15px">
+                <td class="fit num">{{ patient.no }}</td>
+                <td class="fit"><b>{{ patient.mrn }}</b></td>
+                <td>{{ patient.nama }}</td>
+                <td class="fit">{{ patient.diteruskan }}</td>
+                <td>{{ patient.dpjp }}</td>
+                <td class="fit num">{{ patient.tanggal_masuk }}</td>
+                <td class="fit num">{{ patient.lama }}</td>
+                <td class="fit num">{{ patient.rkp_keluar }}</td>
+                <td class="tl">{{ patient.tindak_lanjut }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='patientigd.js') }}"></script>
+</body>
+</html>
