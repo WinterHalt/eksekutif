@@ -2,8 +2,11 @@ import os
 from decimal import Decimal
 from datetime import date, datetime
 
-from flask import Flask, jsonify, render_template
+from flask import Flask, jsonify, redirect, render_template
 from flask.json.provider import DefaultJSONProvider
+
+# Harus di atas import model/setup
+os.environ["DB_PASSWORD"] = "k3v1n$imr526#"
 
 from model import DashboardModel
 from setup import get_engine
@@ -91,19 +94,7 @@ def tindak_lanjut_label(value):
 
 @app.get("/")
 def index():
-    return jsonify(routes=[
-        "/igddashboardnew",
-        "/patientriage",
-        "/patientriage/<triase>",
-        "/patientcoloring/<color>",
-        "/listruangranap",
-        "/listruangranapold",
-        "/detailpasienranapruangan/<int:bed_group_id>",
-        "/dashboardibs",
-        "/dashboardibs/<kamar>",
-        "/daftarpatient",
-        "/detailPasien/<cid>",
-    ])
+    return redirect("/igddashboardnew")
 
 
 def dashboard_data():
@@ -470,4 +461,10 @@ def detail_pasien(cid):
 
 
 if __name__ == "__main__":
-    app.run(host=os.getenv("HOST", "127.0.0.1"), port=int(os.getenv("PORT", "5000")), debug=False)
+    import threading
+    import webbrowser
+    from waitress import serve
+
+    url = "http://127.0.0.1:5000/igddashboardnew"
+    threading.Timer(1.5, webbrowser.open, [url]).start()
+    serve(app, host="127.0.0.1", port=5000)
