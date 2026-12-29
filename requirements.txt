@@ -3,3 +3,4 @@ waitress
 pyinstaller
 sqlalchemy
 pymysql
+pywebview
