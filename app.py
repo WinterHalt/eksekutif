@@ -1,17 +1,20 @@
-from flask import Flask, redirect
 import webview
 
-TARGET_URL = "https://rme-offices.rsdjamil.local/dashboard/igddashboardnew"
-
-app = Flask(__name__)
-
-
-@app.route("/")
-def index():
-  return redirect(TARGET_URL)
+BASE = "https://rme-offices.rsdjamil.local/dashboard"
+MAIN_URL = BASE + "/igddashboardnew"
+PASIEN_URL = BASE + "/daftarpatient"      # Daftar Pasien IGD + HCU
+BED_URL = BASE + "/listruangranap"        # Ketersediaan Bed Rawat Inap
 
 
 if __name__ == "__main__":
-  webview.create_window("IGD Dashboard", app, width=1280, height=720, maximized=True)
-  webview.settings["IGNORE_SSL_ERRORS"] = True
-  webview.start(private_mode=False)
+    screens = sorted(webview.screens, key=lambda s: s.x)  # left to right
+    if len(screens) >= 2:
+      pages = [("Ketersediaan Bed Rawat Inap", BED_URL),  ("Daftar Pasien IGD + HCU", PASIEN_URL)]
+    else:
+      pages = [("IGD Dashboard", MAIN_URL)]
+
+    for screen, (title, url) in zip(screens, pages):
+        webview.create_window(title, url, screen=screen, maximized=True)
+
+    webview.settings["IGNORE_SSL_ERRORS"] = True  # testing only, remove after CA install
+    webview.start(private_mode=False)
