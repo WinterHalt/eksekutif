@@ -1,6 +1,6 @@
 import webview
 
-BASE = "https://rme-offices.rsdjamil.local/dashboard"
+BASE = "https://rme-igdlabor.rsdjamil.local/dashboard"
 MAIN_URL = BASE + "/igddashboardnew"
 PASIEN_URL = BASE + "/daftarpatient"      # Daftar Pasien IGD + HCU
 BED_URL = BASE + "/listruangranap"        # Ketersediaan Bed Rawat Inap
